@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pydantic
+pandas
+numpy
+xgboost
+scikit-learn
+transformers
+torch
+requests
+beautifulsoup4
+python-dotenv
+joblib

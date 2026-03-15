@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaunchLens AI | Product Success Predictor</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='8'></circle><line x1='21' y1='21' x2='16.65' y2='16.65'></line></svg>">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <i data-lucide="rocket" style="color: var(--primary); width: 40px; height: 40px;"></i>
+                <div>
+                    <h1>LaunchLens AI</h1>
+                    <p>AI-Powered Product Launch Intelligence</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="badge" id="system-status">
+                    <i data-lucide="activity" size="16"></i> Market Engine Online
+                </span>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Sidebar: Input Form -->
+            <section class="card-sidebar">
+                <div class="card">
+                    <div class="card-title">
+                        <i data-lucide="layout-list"></i> Enter Product Details
+                    </div>
+                    <form id="product-form">
+                        <div class="form-group">
+                            <label for="product-name">Product Name</label>
+                            <input type="text" id="product-name" placeholder="e.g., UltraPhone X" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="product-category">Product Category</label>
+                            <select id="product-category">
+                                <option value="mobile">Mobile Devices</option>
+                                <option value="bag">Fashion & Bags</option>
+                                <option value="electronics">General Electronics</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="product-price">Product Price ($)</label>
+                            <input type="number" id="product-price" value="499">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="marketing-budget">Marketing Budget ($K)</label>
+                            <input type="range" id="marketing-budget" min="1" max="500" value="50"
+                                class="feature-slider">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+                                <span>$1K</span><span id="budget-val">$50K</span><span>$500K</span>
+                            </div>
+                        </div>
+
+                        <div id="dynamic-features"
+                            style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                            <!-- Dynamic features will be injected here -->
+                        </div>
+
+                        <button type="submit" class="btn-predict">
+                            <i data-lucide="zap" style="display:inline-block; vertical-align: middle;"></i> Predict
+                            Success
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Main Panel: Results & Visualization -->
+            <section class="main-panel">
+                <div class="card" style="height: 100%;">
+                    <div class="card-title">
+                        <i data-lucide="pie-chart"></i> Prediction Results
+                    </div>
+
+                    <div id="welcome-message"
+                        style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100% - 100px); color: var(--text-muted);">
+                        <i data-lucide="search" size="48" style="margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <p>Fill out the details to generate analysis</p>
+                    </div>
+
+                    <div id="results-content" style="display: none;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                            <div class="prediction-display">
+                                <div class="success-circle">
+                                    <canvas id="gaugeChart"></canvas>
+                                    <div class="probability-text" id="success-prob">78%</div>
+                                </div>
+                                <div id="risk-level" class="risk-badge risk-moderate">Moderate Risk</div>
+                            </div>
+
+                            <div class="market-signals">
+                                <h3 style="font-size: 1rem; margin-bottom: 1rem;">Market Signals</h3>
+                                <div class="signal-item" style="margin-bottom: 1rem;">
+                                    <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                                        <span>Customer Sentiment</span>
+                                        <span id="sentiment-val"
+                                            style="color: var(--secondary); font-weight: 700;">Positive (0.72)</span>
+                                    </div>
+                                    <div
+                                        style="height: 8px; background: #f1f5f9; border-radius: 4px; overflow: hidden; margin-top: 0.5rem;">
+                                        <div id="sentiment-bar"
+                                            style="width: 72%; height: 100%; background: var(--secondary);"></div>
+                                    </div>
+                                </div>
+                                <div class="signal-item">
+                                    <div style="display: flex; justify-content: space-between; font-size: 0.875rem;">
+                                        <span>Search Demand</span>
+                                        <span id="demand-val"
+                                            style="color: var(--primary); font-weight: 700;">High</span>
+                                    </div>
+                                    <div
+                                        style="height: 8px; background: #f1f5f9; border-radius: 4px; overflow: hidden; margin-top: 0.5rem;">
+                                        <div id="demand-bar"
+                                            style="width: 85%; height: 100%; background: var(--primary);"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 3rem;">
+                            <h3 style="font-size: 1rem; margin-bottom: 1.5rem;">Launch Strategy & Recommendations</h3>
+                            <p id="recommendation-text"
+                                style="background: var(--bg-main); padding: 1.5rem; border-radius: 1rem; font-size: 0.95rem; border-left: 4px solid var(--primary);">
+                                Initial analysis suggests a strong market entry. Focus on highlighting battery longevity
+                                as it's the most searched term in this segment.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Sidebar: Feature Importance -->
+            <section class="importance-panel">
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <div class="card-title">
+                        <i data-lucide="bar-chart-3"></i> Feature Importance
+                    </div>
+                    <div id="importance-chart-container"
+                        style="height: 250px; display: flex; align-items: center; justify-content: center;">
+                        <canvas id="importanceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <i data-lucide="briefcase"></i> Market Viability Score
+                    </div>
+                    <div style="text-align: center; padding: 1rem 0;">
+                        <div id="viability-score" style="font-size: 3rem; font-weight: 800; color: var(--secondary);">
+                            8.4</div>
+                        <p style="color: var(--text-muted); font-size: 0.875rem;">Out of 10.0</p>
+                    </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
